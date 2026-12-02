@@ -682,12 +682,17 @@ void ScreamV2Tx::incomingStandardizedFeedback(uint32_t time_ntp,
         }
         uint32_t size_before = stream->rtpQueue->sizeOfQueue();
         uint16_t N = end_seq - begin_seq;
+        
+        if (num_reports > 16384 || ptr > size ||
+            num_reports > (size - ptr) / 2) {
+            return;
+        }
 
         uint16_t nRx = 0;
         uint16_t first = 0;
         uint16_t last = 0;
         unused = 0;
-        for (int n = 0; n <= N; n++) {
+        for (int n = 0; n < num_reports; n++) {
             uint16_t sn = begin_seq + n;
             uint16_t tmp_s;
             memcpy(&tmp_s, buf + ptr, 2);
